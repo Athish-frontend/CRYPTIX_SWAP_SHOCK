@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Funny Bomb Swap Game | Projector Edition</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;700;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-color: #050505;
+      --card-bg: #1a1a1a;
+      --accent-primary: #6366f1;
+      --accent-bomb: #ff4d4d;
+      --accent-swap: #fbbf24;
+      --accent-you: #10b981;
+      --text-color: #ffffff;
+      --glass-bg: rgba(255, 255, 255, 0.05);
+      --glass-border: rgba(255, 255, 255, 0.1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      background-image:
+        radial-gradient(circle at 20% 20%, rgba(99, 102, 241, 0.15) 0%, transparent 40%),
+        radial-gradient(circle at 80% 80%, rgba(245, 158, 11, 0.1) 0%, transparent 40%);
+      color: var(--text-color);
+      font-family: 'Outfit', sans-serif;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 2rem;
+      z-index: 10;
+    }
+
+    h1 {
+      font-size: 5rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: -2px;
+      margin-bottom: 0.5rem;
+      background: linear-gradient(to bottom, #fff, #888);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    }
+
+    .subtitle {
+      font-size: 1.5rem;
+      color: #888;
+      font-weight: 400;
+      letter-spacing: 4px;
+    }
+
+    .game-wrapper {
+      position: relative;
+      padding: 30px;
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      border-radius: 40px;
+      backdrop-filter: blur(20px);
+      box-shadow: 0 40px 100px rgba(0, 0, 0, 0.8);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+      width: 700px;
+      height: 700px;
+    }
+
+    .box {
+      position: relative;
+      background: var(--card-bg);
+      border: 2px solid var(--glass-border);
+      border-radius: 25px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 6rem;
+      cursor: pointer;
+      transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      overflow: hidden;
+      box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+    }
+
+    .box:hover {
+      transform: scale(1.05);
+      border-color: var(--accent-primary);
+      box-shadow: 0 20px 40px rgba(99, 102, 241, 0.3);
+    }
+
+    .box:active {
+      transform: scale(0.95);
+    }
+
+    .box.hidden::after {
+      content: "?";
+      font-size: 5rem;
+      font-weight: 900;
+      color: #333;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+    }
+
+    /* Symbol Themes */
+    .box.bomb {
+      background: radial-gradient(circle at center, #ff4d4d, #7f1d1d);
+      border-color: #ff4d4d;
+      box-shadow: 0 0 50px rgba(255, 77, 77, 0.4);
+    }
+
+    .box.swap {
+      background: radial-gradient(circle at center, #fbbf24, #92400e);
+      border-color: #fbbf24;
+      box-shadow: 0 0 50px rgba(251, 191, 36, 0.4);
+    }
+
+    .box.you {
+      background: radial-gradient(circle at center, #10b981, #064e3b);
+      border-color: #10b981;
+      box-shadow: 0 0 50px rgba(16, 185, 129, 0.4);
+    }
+
+    /* Animations */
+    @keyframes bomb-blast {
+      0% {
+        transform: scale(1);
+      }
+
+      10% {
+        transform: scale(1.1) rotate(2deg);
+      }
+
+      20% {
+        transform: scale(1) rotate(-2deg);
+      }
+
+      30% {
+        transform: scale(1.2) rotate(4deg);
+      }
+
+      40% {
+        transform: scale(1) rotate(-4deg);
+      }
+
+      50% {
+        transform: scale(1.3);
+        filter: brightness(2);
+      }
+
+      100% {
+        transform: scale(1);
+        filter: brightness(1);
+      }
+    }
+
+    @keyframes swap-spin {
+      0% {
+        transform: rotate(0deg) scale(1.2);
+      }
+
+      100% {
+        transform: rotate(720deg) scale(1);
+      }
+    }
+
+    @keyframes you-bounce {
+      0% {
+        transform: translateY(0);
+      }
+
+      20% {
+        transform: translateY(-30px) scale(1.1);
+      }
+
+      40% {
+        transform: translateY(0) scale(1);
+      }
+
+      60% {
+        transform: translateY(-15px) scale(1.05);
+      }
+
+      80% {
+        transform: translateY(0) scale(1);
+      }
+
+      100% {
+        transform: scale(1.2);
+      }
+    }
+
+    .bomb-anim {
+      animation: bomb-blast 0.6s cubic-bezier(0.36, 0, 0.66, -0.56) infinite alternate;
+    }
+
+    .swap-anim {
+      animation: swap-spin 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+    }
+
+    .you-anim {
+      animation: you-bounce 0.8s ease;
+    }
+
+    .scramble-anim {
+      animation: scramble 0.6s ease-in-out;
+    }
+
+    @keyframes scramble {
+      0% {
+        transform: translate(0, 0) scale(1);
+      }
+
+      20% {
+        transform: translate(50px, -50px) rotate(15deg);
+      }
+
+      40% {
+        transform: translate(-60px, 30px) rotate(-15deg);
+      }
+
+      60% {
+        transform: translate(40px, 60px) rotate(10deg);
+      }
+
+      80% {
+        transform: translate(-30px, -40px) rotate(-10deg);
+      }
+
+      100% {
+        transform: translate(0, 0) scale(1);
+      }
+    }
+
+    @keyframes screen-shake {
+      0% {
+        transform: translate(0, 0);
+      }
+
+      10% {
+        transform: translate(-10px, -10px);
+      }
+
+      20% {
+        transform: translate(10px, 10px);
+      }
+
+      30% {
+        transform: translate(-10px, 10px);
+      }
+
+      40% {
+        transform: translate(10px, -10px);
+      }
+
+      50% {
+        transform: translate(-10px, -10px);
+      }
+
+      60% {
+        transform: translate(10px, 10px);
+      }
+
+      70% {
+        transform: translate(-10px, 10px);
+      }
+
+      80% {
+        transform: translate(10px, -10px);
+      }
+
+      90% {
+        transform: translate(-10px, -10px);
+      }
+
+      100% {
+        transform: translate(0, 0);
+      }
+    }
+
+    .shake-body {
+      animation: screen-shake 0.4s ease-in-out;
+    }
+
+    /* Controls */
+    .controls {
+      margin-top: 3rem;
+      display: flex;
+      gap: 2rem;
+    }
+
+    .btn {
+      padding: 20px 60px;
+      font-size: 2rem;
+      font-weight: 700;
+      font-family: 'Outfit', sans-serif;
+      color: #fff;
+      background: linear-gradient(135deg, var(--accent-primary), #4338ca);
+      border: none;
+      border-radius: 50px;
+      cursor: pointer;
+      box-shadow: 0 10px 30px rgba(99, 102, 241, 0.4);
+      transition: all 0.3s;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+    }
+
+    .btn:hover {
+      transform: translateY(-5px) scale(1.05);
+      box-shadow: 0 20px 50px rgba(99, 102, 241, 0.6);
+    }
+
+    .btn:active {
+      transform: translateY(2px);
+    }
+
+    /* Overlay for funny messages */
+    #status-msg {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 8rem;
+      font-weight: 900;
+      color: white;
+      pointer-events: none;
+      z-index: 100;
+      text-align: center;
+      opacity: 0;
+      text-shadow: 0 0 50px rgba(0, 0, 0, 1);
+    }
+
+    .show-msg {
+      animation: msg-pop 1s ease-out forwards;
+    }
+
+    @keyframes msg-pop {
+      0% {
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(0.5) rotate(-10deg);
+      }
+
+      30% {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1.2) rotate(5deg);
+      }
+
+      70% {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1.2) rotate(5deg);
+      }
+
+      100% {
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(1.5) rotate(10deg);
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="header">
+    <h1>CRYPTIX</h1>
+    <div class="subtitle">SWAP SHOCK</div>
+  </div>
+
+  <div class="game-wrapper">
+    <div class="grid" id="grid">
+      <!-- Boxes will be generated here -->
+    </div>
+  </div>
+
+  <div class="controls">
+    <button class="btn" id="shuffle-btn">🔀 SHUFFLE ALL</button>
+  </div>
+
+  <div id="status-msg">BOOM!</div>
+
+  <script>
+    const gridElement = document.getElementById('grid');
+    const shuffleBtn = document.getElementById('shuffle-btn');
+    const statusMsg = document.getElementById('status-msg');
+
+    const TYPES = {
+      BOMB: { icon: '💣', class: 'bomb', anim: 'bomb-anim', msg: ['BOOM!', 'WASTED!', 'KABOOOOM!', 'Ouch!', '💥💥💥'] },
+      SWAP: { icon: '🔄', class: 'swap', anim: 'swap-anim', msg: ['ALL CHANGE!', 'SWITCHAROO!', 'CONFUSION!', '🌀🌀🌀'] },
+      YOU: { icon: '🫵', class: 'you', anim: 'you-anim', msg: ['FOUND YOU!', 'IT\'S YOU!', 'LOOK AT YOU!', 'HAHA!', 'YOU!'] }
+    };
+
+    let items = [];
+    let isAnimating = false;
+
+    function initData() {
+      items = [
+        TYPES.BOMB, TYPES.BOMB, TYPES.BOMB,
+        TYPES.SWAP, TYPES.SWAP, TYPES.SWAP,
+        TYPES.YOU, TYPES.YOU, TYPES.YOU
+      ];
+      shuffleItems();
+    }
+
+    function shuffleItems() {
+      for (let i = items.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [items[i], items[j]] = [items[j], items[i]];
+      }
+    }
+
+    function createGrid() {
+      gridElement.innerHTML = '';
+      for (let i = 0; i < 9; i++) {
+        const box = document.createElement('div');
+        box.className = 'box hidden';
+        box.dataset.index = i;
+        box.onclick = () => handleBoxClick(i);
+        gridElement.appendChild(box);
+      }
+    }
+
+    function getRandomMsg(type) {
+      const msgs = type.msg;
+      return msgs[Math.floor(Math.random() * msgs.length)];
+    }
+
+    function showMessage(text) {
+      statusMsg.textContent = text;
+      statusMsg.classList.remove('show-msg');
+      void statusMsg.offsetWidth; // trigger reflow
+      statusMsg.classList.add('show-msg');
+    }
+
+    function screenShake() {
+      document.body.classList.add('shake-body');
+      setTimeout(() => document.body.classList.remove('shake-body'), 500);
+    }
+
+    async function handleBoxClick(index) {
+      if (isAnimating) return;
+      isAnimating = true;
+
+      const box = gridElement.children[index];
+      const item = items[index];
+
+      // 1. Reveal selected box
+      box.classList.remove('hidden');
+      box.classList.add(item.class);
+      box.classList.add(item.anim);
+      box.textContent = item.icon;
+
+      // 2. Show funny message
+      showMessage(getRandomMsg(item));
+
+      // 3. Extra effects
+      if (item === TYPES.BOMB) {
+        screenShake();
+      }
+
+      // Logic: Ensure next shuffle doesn't put the same item in this box
+      const currentType = item.class;
+
+      // Wait for display
+      await new Promise(r => setTimeout(r, 1800));
+
+      // 4. Dramatic Shuffle
+      await dramaticShuffle(index, currentType);
+
+      isAnimating = false;
+    }
+
+    async function dramaticShuffle(fixedIndex = -1, previousType = null) {
+      isAnimating = true;
+
+      const boxes = Array.from(gridElement.children);
+      boxes.forEach((b, i) => {
+        // Reset state first
+        b.textContent = '';
+        b.className = 'box hidden';
+
+        // Force a reflow to ensure the animation can restart
+        void b.offsetWidth;
+
+        // Add shuffle animation
+        b.classList.add('scramble-anim');
+        b.style.animationDelay = `${i * 0.05}s`;
+      });
+
+      // Re-shuffle items logic
+      let attempts = 0;
+      do {
+        shuffleItems();
+        attempts++;
+        if (attempts > 100) break;
+      } while (fixedIndex !== -1 && items[fixedIndex].class === previousType);
+
+      // Wait for animation to finish (0.6s animation + 0.05s*9 delay max)
+      await new Promise(r => setTimeout(r, 1000));
+
+      // Reset classes
+      boxes.forEach(b => {
+        b.classList.remove('scramble-anim');
+        b.style.animationDelay = '0s';
+      });
+
+      isAnimating = false;
+    }
+
+    shuffleBtn.onclick = () => {
+      if (isAnimating) return;
+      dramaticShuffle();
+    };
+
+    // Initialize
+    initData();
+    createGrid();
+
+  </script>
+</body>
+
+</html>
